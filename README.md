@@ -60,7 +60,8 @@ Decisiones que conviene conocer antes de tocar nada:
 - **El nombre no es una fuente.** Son letras de un solo trazo (`src/lib/glyphs.ts`) para poder dibujarlas.
 - **El retrato son trazos vectoriales** hechos a mano sobre una foto (`scripts/trace-portrait.py`). La foto no está en el repo.
 - **El fondo solo gasta cuando se usa:** la rejilla se pinta una vez y el bucle se detiene al enfriarse la última celda.
-- **Movimiento reducido:** con `prefers-reduced-motion` no hay intro ni palabras cambiantes.
+- **Movimiento reducido:** con `prefers-reduced-motion` no hay intro ni palabras cambiantes. Sin esa preferencia,
+  las palabras tienen botón de pausa (WCAG 2.2.2) y la flecha solo se mueve dos veces.
 - **Escritura de la palabra cambiante:** por defecto un trazo lineal; la versión máquina de escribir se ve con
   `?escritura=maquina`.
 

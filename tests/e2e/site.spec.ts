@@ -47,6 +47,8 @@ test.describe("intro", () => {
   test("finishes on its own and can be replayed", async ({ page }) => {
     await page.goto("/es");
     const button = page.getByTestId("intro-button");
+    // "false" is also the server-rendered state, so wait for it to start before waiting for the end.
+    await expect(button).toHaveAttribute("data-playing", "true");
     await expect(button).toHaveAttribute("data-playing", "false", { timeout: 15_000 });
     await expect(page.locator("[data-frame]")).toHaveCSS("opacity", "1");
     await button.click();
@@ -128,6 +130,37 @@ test.describe("site", () => {
     expect(root.headers().location).toBe("/ca");
     expect((await request.get("/es/projects/nope")).status()).toBe(404);
     expect((await request.get("/fr")).status()).toBe(404);
+  });
+
+  test("the changing word can be paused and survives a language switch", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.addInitScript(() => sessionStorage.setItem("intro-seen", "1"));
+    await page.goto("/es?escritura=maquina");
+    const word = page.getByTestId("rotator-word");
+    await page.getByRole("button", { name: "Pausar el texto animado" }).click();
+    await expect(word).toHaveText("desarrollador full-stack");
+    const paused = await word.textContent();
+    await page.waitForTimeout(3000);
+    await expect(word).toHaveText(paused!);
+    await page.getByRole("button", { name: "Reanudar el texto animado" }).click();
+    await expect(word).not.toHaveText(paused!, { timeout: 8000 });
+    await page.getByTestId("theme-toggle").click();
+    await page.getByRole("link", { name: "CA", exact: true }).click();
+    await expect(page).toHaveURL(/\/ca$/);
+    await expect(word).toHaveText(/\S{4,}/);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("html")).toHaveClass(/(^| )js( |$)/);
+  });
+
+  test("Escape closes the mobile menu and returns focus to its button", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "the menu button only exists on small screens");
+    await page.goto("/es");
+    const button = page.getByRole("button", { name: "Abrir menú" });
+    await button.click();
+    await page.getByRole("navigation").getByRole("link", { name: "Proyectos" }).focus();
+    await page.keyboard.press("Escape");
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAttribute("aria-expanded", "false");
   });
 
   test("sends the security headers", async ({ request }) => {

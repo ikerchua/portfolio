@@ -27,7 +27,8 @@ export function Hero({ t }: { t: Dictionary["hero"] }) {
         <Portrait alt={t.portraitAlt} figure={t.figure} />
         <div className="hero-text">
           <div data-intro data-late>
-            <Rotator prefix={t.prefix} words={t.roles} />
+            {/* Keyed by language: Next keeps client state across /es and /ca, and a half-typed word must not survive. */}
+            <Rotator key={t.prefix} prefix={t.prefix} words={t.roles} pauseLabel={t.pauseWords} resumeLabel={t.resumeWords} />
           </div>
           <p className="slogan" data-intro data-late>
             {t.slogan}

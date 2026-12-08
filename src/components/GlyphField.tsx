@@ -108,7 +108,11 @@ export function GlyphField() {
     resizer.observe(canvas);
     const themeWatcher = new MutationObserver(paintBase);
     themeWatcher.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    const viewWatcher = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));
+    // The loop stops off screen; restart it on return so cells left warm still cool down.
+    const viewWatcher = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible && !frame && heat.size) frame = requestAnimationFrame(tick);
+    });
     viewWatcher.observe(canvas);
     window.addEventListener("pointermove", warm, { passive: true });
     window.addEventListener("pointerdown", warm, { passive: true });

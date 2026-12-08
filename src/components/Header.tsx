@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { locales, type Locale } from "@/content/types";
 import type { Dictionary } from "@/content/dictionary";
 
@@ -38,12 +38,30 @@ function ThemeToggle({ t }: { t: Dictionary["theme"] }) {
 export function Header({ locale, t, theme, language }: { locale: Locale; t: Dictionary["nav"]; theme: Dictionary["theme"]; language: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const home = pathname === `/${locale}`;
   const to = (section: string) => (home ? `#${section}` : `/${locale}#${section}`);
 
+  // Switching language is a client navigation to another <html>: React drops the `js` class and the theme
+  // that the boot script added (which also broke the mobile menu). Put them back before the next paint.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("js");
+    try {
+      if (localStorage.getItem("theme") === "dark") root.dataset.theme = "dark";
+    } catch {
+      /* storage blocked: nothing to restore */
+    }
+  }, [locale]);
+
   useEffect(() => {
     if (!open) return;
-    const close = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    const close = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      // The focused link is about to be hidden; hand focus back to the button that opened the menu.
+      menuButton.current?.focus();
+      setOpen(false);
+    };
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [open]);
@@ -76,7 +94,7 @@ export function Header({ locale, t, theme, language }: { locale: Locale; t: Dict
             ))}
           </ul>
           <ThemeToggle t={theme} />
-          <button type="button" className="icon-button menu-button" aria-expanded={open} aria-controls="nav-links" aria-label={open ? t.close : t.menu} onClick={() => setOpen(!open)}>
+          <button ref={menuButton} type="button" className="icon-button menu-button" aria-expanded={open} aria-controls="nav-links" aria-label={open ? t.close : t.menu} onClick={() => setOpen(!open)}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d={open ? "M5 5L19 19M19 5L5 19" : "M3 7H21M3 12H21M3 17H21"} />
             </svg>

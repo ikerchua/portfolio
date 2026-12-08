@@ -15,6 +15,8 @@ export type Dictionary = {
     scroll: string;
     skipIntro: string;
     replay: string;
+    pauseWords: string;
+    resumeWords: string;
     portraitAlt: string;
     figure: string;
   };
@@ -95,6 +97,8 @@ const es: Dictionary = {
     scroll: "Bajar a Sobre mí",
     skipIntro: "Saltar intro",
     replay: "Repetir intro",
+    pauseWords: "Pausar el texto animado",
+    resumeWords: "Reanudar el texto animado",
     portraitAlt: "Retrato a línea de Iker Francia Bravo, sonriendo con los brazos cruzados",
     figure: "Fig. 01 · Retrato",
   },
@@ -224,6 +228,8 @@ const ca: Dictionary = {
     scroll: "Baixa a Sobre mi",
     skipIntro: "Salta la intro",
     replay: "Repeteix la intro",
+    pauseWords: "Posa en pausa el text animat",
+    resumeWords: "Reprèn el text animat",
     portraitAlt: "Retrat a línia de l'Iker Francia Bravo, somrient amb els braços creuats",
     figure: "Fig. 01 · Retrat",
   },
@@ -353,6 +359,8 @@ const en: Dictionary = {
     scroll: "Scroll to About",
     skipIntro: "Skip intro",
     replay: "Replay intro",
+    pauseWords: "Pause the animated text",
+    resumeWords: "Resume the animated text",
     portraitAlt: "Line portrait of Iker Francia Bravo, smiling with arms crossed",
     figure: "Fig. 01 · Portrait",
   },
@@ -430,13 +438,13 @@ const en: Dictionary = {
     ],
     stepsTitle: "How I work",
     steps: [
-      { name: "We talk", text: "You describe your case and I tell you frankly whether I can help." },
+      { name: "We talk", text: "You describe your situation and I tell you frankly whether I can help." },
       { name: "Demo", text: "You see something working before deciding." },
       { name: "Build", text: "You deal directly with the person writing the code." },
     ],
     note: "Nothing is charged here: the first step is writing to me.",
-    cta: "Tell me your case",
-    subject: "I'd like to tell you my case",
+    cta: "Tell me about your project",
+    subject: "I'd like to tell you about my project",
   },
   contact: {
     title: "Contact",
