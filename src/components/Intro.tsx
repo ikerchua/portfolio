@@ -219,8 +219,13 @@ export function Intro({ skipLabel, replayLabel }: { skipLabel: string; replayLab
       .to(frameEl, { "--frame-opacity": 1, duration: 0.3 }, 6.5);
 
     const events = ["pointerdown", "wheel", "touchmove", "keydown", "resize"] as const;
-    const detach = () => events.forEach((e) => window.removeEventListener(e, skip));
-    events.forEach((e) => window.addEventListener(e, skip, { passive: true }));
+    // The intro's own button handles itself on click. Skipping on its pointerdown/keydown would turn it
+    // into "replay" before the click arrived, and the intro would start again.
+    const interrupt = (event: Event) => {
+      if (!(event.target instanceof Element && event.target.closest(".intro-button"))) skip();
+    };
+    const detach = () => events.forEach((e) => window.removeEventListener(e, interrupt));
+    events.forEach((e) => window.addEventListener(e, interrupt, { passive: true }));
     setPlaying(true);
 
     return () => {
