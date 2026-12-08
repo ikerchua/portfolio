@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local QA output
+/qa-out
+/test-results
+/playwright-report
+/.claude
