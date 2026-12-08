@@ -30,6 +30,13 @@ export function scaleAbout(point: Point, center: Point, k: number): Point {
   return { x: center.x + (point.x - center.x) * k, y: center.y + (point.y - center.y) * k };
 }
 
+/** Shift that brings the span [start, end] back inside a screen of the given size. */
+export function nudgeInside(start: number, end: number, size: number, margin = 16): number {
+  if (start < margin) return margin - start;
+  if (end > size - margin) return Math.max(margin - start, size - margin - end);
+  return 0;
+}
+
 /**
  * The straight rule above the name folding into the portrait frame like a carpenter's ruler:
  * each of the four segments turns a bit more than the previous one (0°, 90°, 180°, 270° at t=1),

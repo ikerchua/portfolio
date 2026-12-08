@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { GLYPHS, PAD, layoutWord, NAME_WORDS } from "@/lib/glyphs";
-import { bigNameLayout, foldRule, frameAsPoints, mixPoints, scaleAbout, toPath, type Rect } from "@/lib/intro";
+import { bigNameLayout, foldRule, frameAsPoints, mixPoints, nudgeInside, scaleAbout, toPath, type Rect } from "@/lib/intro";
 
 export const INTRO_SEEN_KEY = "intro-seen";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -97,7 +97,11 @@ export function Intro({ skipLabel, replayLabel }: { skipLabel: string; replayLab
 
     const frame = local(frameEl);
     const midOrigin = scaleAbout({ x: frame.left, y: frame.top }, center, k);
-    const midFrame: Rect = { left: midOrigin.x, top: midOrigin.y, width: frame.width * k, height: frame.height * k };
+    // Enlarging about the centre pushes name and frame past the edges on smaller laptops; bring each back.
+    const midLeft = midOrigin.x + nudgeInside(midOrigin.x, midOrigin.x + frame.width * k, viewW);
+    const midFrame: Rect = { left: midLeft, top: midOrigin.y, width: frame.width * k, height: frame.height * k };
+    const mids = finals.map((f) => scaleAbout({ x: f.x, y: f.y }, center, k));
+    const nameShift = nudgeInside(Math.min(...mids.map((m) => m.x)), Math.max(...mids.map((m, i) => m.x + widths[i] * finals[i].unit * k)), viewW);
 
     const ruleLeft = Math.min(...big.map((p) => p.x));
     const ruleRight = Math.max(...big.map((p, i) => p.x + widths[i] * p.unit));
@@ -197,16 +201,18 @@ export function Intro({ skipLabel, replayLabel }: { skipLabel: string; replayLab
       .to(rule, { strokeDashoffset: 0, duration: 0.7 }, 2.4);
 
     // 3. name moves aside, rule folds into the frame
+    // Same test as bigNameLayout: the starting shape of the name decides the route each word can take.
+    const stacked = viewH > viewW;
     words.forEach((word, i) => {
-      const mid = scaleAbout({ x: finals[i].x, y: finals[i].y }, center, k);
-      const { x, y, scale } = moveTo(i, mid.x, mid.y, finals[i].unit * k);
-      // One line -> two lines on wide screens, so "Bravo." drops before sliding left; stacked -> two
-      // lines on narrow ones, so "Francia" slides before rising. Either way no word crosses another.
-      const dropFirst = wide && i === 2;
-      const slideFirst = !wide && i === 1;
-      tl.to(word, { x, duration: dropFirst ? 0.8 : 0.9, ease: "power3.inOut" }, 3.35 + (dropFirst ? 0.3 : 0))
-        .to(word, { y, duration: dropFirst ? 0.6 : 0.9, ease: "power3.inOut" }, 3.35 + (slideFirst ? 0.3 : 0))
-        .to(word, { scale, duration: 1, ease: "power3.inOut" }, 3.35);
+      const { x, y, scale } = moveTo(i, mids[i].x + nameShift, mids[i].y, finals[i].unit * k);
+      // No word may cross another. From one line, "Bravo." drops before sliding left. From a stack,
+      // "Francia" slides clear of "Iker" before rising, and "Bravo." waits for it to leave that row.
+      const dropFirst = !stacked && i === 2;
+      const slideFirst = stacked && i === 1;
+      const start = 3.35 + (stacked && i === 2 ? 0.55 : 0);
+      tl.to(word, { x, duration: dropFirst ? 0.8 : 0.9, ease: "power3.inOut" }, start + (dropFirst ? 0.3 : 0))
+        .to(word, { y, duration: dropFirst ? 0.6 : 0.9, ease: "power3.inOut" }, start + (slideFirst ? 0.3 : 0))
+        .to(word, { scale, duration: 1, ease: "power3.inOut" }, start);
     });
     tl.to(morph, { a: 1, duration: 1, ease: "power3.inOut", onUpdate: () => rule.setAttribute("d", fold(morph.a)) }, 3.5)
       .to(strokes, { strokeDashoffset: 0, duration: 0.5, stagger: { amount: 1.4 }, ease: "power1.inOut" }, 4.25);
@@ -224,8 +230,14 @@ export function Intro({ skipLabel, replayLabel }: { skipLabel: string; replayLab
     const interrupt = (event: Event) => {
       if (!(event.target instanceof Element && event.target.closest(".intro-button"))) skip();
     };
-    const detach = () => events.forEach((e) => window.removeEventListener(e, interrupt));
+    // Asking for less motion while it plays ends it too.
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const detach = () => {
+      events.forEach((e) => window.removeEventListener(e, interrupt));
+      motion.removeEventListener("change", interrupt);
+    };
     events.forEach((e) => window.addEventListener(e, interrupt, { passive: true }));
+    motion.addEventListener("change", interrupt);
     setPlaying(true);
 
     return () => {

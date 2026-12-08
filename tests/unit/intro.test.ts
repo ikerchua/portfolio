@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NAME_WORDS, layoutWord } from "@/lib/glyphs";
-import { bigNameLayout, foldRule, frameAsPoints, mixPoints, scaleAbout } from "@/lib/intro";
+import { bigNameLayout, foldRule, frameAsPoints, mixPoints, nudgeInside, scaleAbout } from "@/lib/intro";
 
 const widths = NAME_WORDS.map((w) => layoutWord(w).width);
 
@@ -13,6 +13,15 @@ describe("lettering", () => {
   it("fails loudly on a character that cannot be drawn", () => {
     expect(() => layoutWord("Z")).toThrow(/No glyph/);
   });
+});
+
+describe("keeping the enlarged layout on screen", () => {
+  it("leaves a span that already fits where it is", () => expect(nudgeInside(40, 900, 1280)).toBe(0));
+  it("pushes an overflow on either side back to the margin", () => {
+    expect(nudgeInside(-32, 600, 1280)).toBe(48);
+    expect(nudgeInside(900, 1310, 1280)).toBe(-46);
+  });
+  it("pins the start when the span cannot fit at all", () => expect(nudgeInside(20, 500, 400)).toBe(-4));
 });
 
 describe("big name layout", () => {
