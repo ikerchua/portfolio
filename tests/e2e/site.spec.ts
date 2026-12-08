@@ -60,6 +60,15 @@ test.describe("intro", () => {
     await page.goto("/es");
     await expect(page.getByTestId("intro-button")).toHaveAttribute("data-playing", "false");
     await expect(page.getByRole("img", { name: /Retrato a línea/ })).toBeVisible();
+    await expect(page.getByTestId("intro-button")).toBeHidden();
+  });
+
+  test("does not run for visitors arriving at a section", async ({ page }) => {
+    await page.goto("/es#contact", { waitUntil: "networkidle" });
+    // "Repetir intro" is only wired once hydrated; give the effect the time it would need to start.
+    await page.waitForTimeout(500);
+    await expect(page.getByTestId("intro-button")).toHaveAttribute("data-playing", "false");
+    await expect(page.locator("[data-header]")).toBeVisible();
   });
 
   test("the page is complete without JavaScript", async ({ browser, baseURL }) => {

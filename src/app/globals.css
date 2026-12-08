@@ -220,6 +220,8 @@
   }
   .intro-button:hover { border-color: var(--accent); color: var(--accent); }
   html:not(.js) .intro-button { display: none; }
+  /* With reduced motion there is no intro, so a replay button would do nothing. */
+  @media (prefers-reduced-motion: reduce) { .intro-button { display: none; } }
   html.intro [data-intro], html.intro .portrait-frame { opacity: 0; }
 
   .scroll-cue { position: absolute; bottom: 1rem; left: calc(50% - 22px); width: 44px; height: 56px; display: grid; place-items: center; }

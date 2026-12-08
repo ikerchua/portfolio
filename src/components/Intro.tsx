@@ -58,7 +58,8 @@ export function Intro({ skipLabel, replayLabel }: { skipLabel: string; replayLab
     const svg = stage.current;
     const hero = svg?.closest<HTMLElement>("[data-hero]");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!svg || !hero || reduced || (run === 0 && (readSeen() || window.scrollY > 40))) {
+    // On first load, someone arriving at an anchor or already scrolled is heading elsewhere: don't play.
+    if (!svg || !hero || reduced || (run === 0 && (readSeen() || window.location.hash || window.scrollY > 40))) {
       root.classList.remove("intro");
       return;
     }

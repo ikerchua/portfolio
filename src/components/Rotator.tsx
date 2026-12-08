@@ -69,7 +69,7 @@ export function Rotator({ prefix, words, pauseLabel, resumeLabel }: { prefix: st
       } else timer = window.setTimeout(() => type(length + (deleting ? -1 : 1), deleting), deleting ? 32 : 68);
     };
 
-    timer = window.setTimeout(() => (typewriter ? type(words[0].length, true) : linear()), 2200);
+    timer = window.setTimeout(() => (typewriter ? type(words[current].length, true) : linear()), 2200);
     return () => {
       window.clearTimeout(timer);
       tween?.kill();
