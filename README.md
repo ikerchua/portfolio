@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio de Iker Francia Bravo
 
-## Getting Started
+**Web:** <https://ikerfrancia.vercel.app>
 
-First, run the development server:
+Portfolio con estética de plano técnico: una intro que dibuja el monograma IFB, lo estira hasta el nombre y pliega
+la línea superior en el marco de un retrato calcado a línea. Tres idiomas (ES, CA, EN) y dos temas
+(papel con tinta negra y acento rojo; casi negro con tinta clara y acento verde).
+
+## Arrancar
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Comando | Qué hace |
+|---|---|
+| `npm run check` | Lint, tipos, pruebas unitarias, build y pruebas de extremo a extremo |
+| `npm test` | Pruebas unitarias (Vitest) |
+| `npm run e2e` | Playwright en escritorio y móvil, con auditoría de accesibilidad (requiere `npm run build` y `npx playwright install chromium`) |
+| `npm run assets -- http://localhost:3000` | Regenera los CV en PDF y la imagen para compartir desde la web en marcha |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Editar el contenido
 
-## Learn More
+| Qué | Dónde |
+|---|---|
+| Correo, LinkedIn, GitHub, **Instagram y X** | `src/content/profile.ts` (escribe el usuario sin `@` y el enlace aparece solo) |
+| Textos de la web en los tres idiomas | `src/content/dictionary.ts` |
+| Proyectos y capturas | `src/content/projects.ts` y `public/projects/` |
 
-To learn more about Next.js, take a look at the following resources:
+Después de cambiar textos o proyectos, regenera los CV:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+NEXT_PUBLIC_SITE_URL=https://ikerfrancia.vercel.app npm run build
+npm start
+npm run assets -- http://localhost:3000
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Cómo está hecho
 
-## Deploy on Vercel
+Next.js (App Router, todo prerenderizado), TypeScript, CSS propio sobre Tailwind y GSAP para la intro.
+Sin base de datos, sin cookies, sin analítica y sin formularios: el contacto es por correo.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```mermaid
+flowchart LR
+  content["src/content<br/>textos, proyectos, perfil"] --> pages["app/[lang]<br/>inicio, fichas, CV, privacidad"]
+  lib["src/lib<br/>letras y geometría de la intro"] --> hero
+  data["src/data/portrait.json<br/>retrato calcado"] --> hero
+  pages --> hero["Hero: Intro, GlyphField,<br/>Rotator, Portrait"]
+  pages --> static["HTML estático en Vercel"]
+  static --> pdf["scripts/build-assets<br/>CV en PDF e imagen social"]
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Decisiones que conviene conocer antes de tocar nada:
+
+- **La intro anima hacia la maqueta final.** El servidor entrega el hero terminado; el script mide, desplaza los
+  elementos y los devuelve a su sitio. Así funciona en cualquier pantalla y sin JavaScript.
+- **El nombre no es una fuente.** Son letras de un solo trazo (`src/lib/glyphs.ts`) para poder dibujarlas.
+- **El retrato son trazos vectoriales** hechos a mano sobre una foto (`scripts/trace-portrait.py`). La foto no está en el repo.
+- **El fondo solo gasta cuando se usa:** la rejilla se pinta una vez y el bucle se detiene al enfriarse la última celda.
+- **Movimiento reducido:** con `prefers-reduced-motion` no hay intro ni palabras cambiantes. Sin esa preferencia,
+  las palabras tienen botón de pausa (WCAG 2.2.2) y la flecha solo se mueve dos veces.
+- **Escritura de la palabra cambiante:** por defecto un trazo lineal; la versión máquina de escribir se ve con
+  `?escritura=maquina`.
+
+## Despliegue
+
+Cada `push` a `main` publica en Vercel. La integración continua (`.github/workflows/ci.yml`) ejecuta las mismas
+comprobaciones que `npm run check`, más `npm audit`.
+
+## Derechos
+
+El código, los textos, el retrato y las capturas son de Iker Francia Bravo. Repositorio visible como muestra de
+trabajo; no se concede licencia de reutilización.
